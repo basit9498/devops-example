@@ -1,0 +1,36 @@
+version: "3.5"
+services:
+  mongoDB:
+    image: mongo
+    ports:
+      - "27018:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin
+    configs:
+      - db_config
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  todoAPI:
+    image: server-api
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      DBURL: mongodb://admin:admin@mongoDB:27017/?authSource=admin
+    depends_on:
+      mongoDB:
+        condition: service_healthy
+    configs:
+      - api_config
+
+configs:
+  db_config:
+    file: db-config.txt
+  api_config:
+    file: api-config.txt
